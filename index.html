@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello, World! — Новогодний Ровер</title>
+<link rel="stylesheet" href="https://googleapis.com">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, #1b2845 0%, #090d16 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    position: relative;
+}
+.bg-snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+.bg-flake {
+    position: absolute;
+    top: -10%;
+    color: rgba(255, 255, 255, 0.35);
+    user-select: none;
+    animation: fallBg linear infinite;
+}
+@keyframes fallBg {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(110vh); }
+}
+#demo {
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: "Sofia", cursive;
+    font-size: 42px;
+    color: #ffdd59;
+    text-shadow: 0 0 10px #ff9f43, 0 0 20px #ee5253;
+    z-index: 4;
+    text-align: center;
+    width: 100%;
+}
+.snow-globe {
+    position: relative;
+    width: 310px;
+    height: 310px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28) 0%, rgba(173, 216, 230, 0.12) 45%, rgba(15, 23, 42, 0.65) 100%);
+    box-shadow: inset 0 10px 25px rgba(255, 255, 255, 0.45), inset 0 -20px 35px rgba(0, 0, 0, 0.7), 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 35px rgba(135, 206, 250, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 0.2s ease;
+}
+.snow-globe:hover { transform: scale(1.03); }
+.shake { animation: shakeGlobe 0.6s ease-in-out; }
+@keyframes shakeGlobe {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-7deg); }
+    40% { transform: rotate(7deg); }
+    60% { transform: rotate(-4deg); }
+    80% { transform: rotate(4deg); }
+}
+.glass-glare {
+    position: absolute;
+    top: 22px;
+    right: 45px;
+    width: 38px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    transform: rotate(35deg);
+    filter: blur(1px);
+    pointer-events: none;
+    z-index: 5;
+}
+.glass-glare-small {
+    position: absolute;
+    top: 48px;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+}
+.snow-ground {
+    position: absolute;
+    bottom: -15px;
+    width: 100%;
+    height: 75px;
+    background: radial-gradient(ellipse at top, #ffffff 0%, #cbd5e1 100%);
+    border-radius: 50% 50% 0 0;
+    z-index: 2;
+}
+.globe-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+.inside-flake {
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+    opacity: 0.9;
+    box-shadow: 0 0 4px #fff;
+    animation: snowInside linear infinite;
+}
+@keyframes snowInside {
+    0% { transform: translateY(-10px) translateX(0px); opacity: 0; }
+    15% { opacity: 0.95; }
+    50% { transform: translateY(140px) translateX(12px); }
+    85% { opacity: 0.9; }
+    100% { transform: translateY(290px) translateX(-8px); opacity: 0; }
+}
+.rover-wrapper {
+    position: relative;
+    z-index: 3;
+    margin-top: 35px;
+    animation: roverIdle 3s ease-in-out infinite;
+}
+@keyframes roverIdle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+}
+h1 {
+    position: absolute;
+    top: 48px;
+    font-size: 1.65rem;
+    color: #ffffff;
+    text-shadow: 0 0 8px #00d2ff, 0 0 15px #ffdd59;
+    text-align: center;
+    user-select: none;
+    z-index: 4;
+}
+.hint {
+    position: absolute;
+    bottom: 25px;
+    font-size: 0.95rem;
+    color: #94a3b8;
+    text-align: center;
+    padding: 0 15px;
+    z-index: 3;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-snow" id="bgSnow"></div>
+<p id="demo"></p>
+
+<div class="snow-globe" id="hello_image">
+    <div class="glass-glare"></div>
+    <div class="glass-glare-small"></div>
+    <h1>Hello, World !</h1>
+    <div class="globe-snow" id="globeSnow"></div>
+
+    <div class="rover-wrapper">
+        <svg width="185" height="145" viewBox="0 0 200 155" xmlns="http://w3.org">
+            <ellipse cx="100" cy="138" rx="75" ry="9" fill="rgba(15, 23, 42, 0.25)"/>
+
+            <!-- Жёлтый грузовой отсек -->
+            <rect x="25" y="42" width="88" height="72" rx="10" fill="#FCE000" stroke="#D4B800" stroke-width="2"/>
+            <!-- Чёрная полоса по нижнему краю отсека -->
+            <rect x="25" y="96" width="88" height="6" fill="#1C1C1E"/>
+
+            <!-- Опознавательные знаки Яндекса на борту -->
+            <circle cx="43" cy="72" r="11" fill="#FFFFFF"/>
+            <text x="43" y="78" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#FC3F1D" text-anchor="middle">Я</text>
+            <text x="58" y="69" font-family="Arial, sans-serif" font-weight="800" font-size="10.5" fill="#1C1C1E">Яндекс</text>
+            <text x="58" y="81" font-family="Arial, sans-serif" font-weight="700" font-size="10" fill="#1C1C1E">Еда</text>
+
+            <!-- Снег на крыше отсека -->
+            <path d="M27 44 Q50 35 70 43 Q90 36 111 44 L111 50 Q85 46 65 51 Q40 46 27 50 Z" fill="#FFFFFF"/>
+
+            <!-- Лидар / датчик сверху -->
+            <rect x="128" y="22" width="16" height="16" rx="4" fill="#1E1E1E"/>
+            <rect x="131" y="26" width="10" height="5" rx="2" fill="#38BDF8"/>
+            <path d="M128 22 Q136 17 144 22 Z" fill="#FFFFFF"/>
+
+            <!-- Передняя чёрная кабина -->
+            <rect x="102" y="36" width="68" height="78" rx="14" fill="#1C1C1E" stroke="#111111" stroke-width="2"/>
+            <path d="M106 37 Q136 29 166 37 L166 43 Q136 39 106 43 Z" fill="#FFFFFF"/>
+
+            <!-- Глаза-фары -->
+            <rect x="125" y="58" width="9" height="22" rx="4.5" fill="#FFFFFF"/>
+            <rect x="151" y="58" width="9" height="22" rx="4.5" fill="#FFFFFF"/>
+
+            <!-- Румянец -->
+            <ellipse cx="121" cy="83" rx="4.5" ry="2.5" fill="#FF6B81" opacity="0.85"/>
+            <ellipse cx="162" cy="83" rx="4.5" ry="2.5" fill="#FF6B81" opacity="0.85"/>
+
+            <!-- Шасси и 3 колеса -->
+            <rect x="20" y="106" width="154" height="16" rx="8" fill="#18181B"/>
+            <circle cx="44" cy="122" r="15" fill="#111111" stroke="#3F3F46" stroke-width="3"/>
+            <circle cx="44" cy="122" r="5" fill="#71717A"/>
+            <circle cx="96" cy="122" r="15" fill="#111111" stroke="#3F3F46" stroke-width="3"/>
+            <circle cx="96" cy="122" r="5" fill="#71717A"/>
+            <circle cx="148" cy="122" r="15" fill="#111111" stroke="#3F3F46" stroke-width="3"/>
+            <circle cx="148" cy="122" r="5" fill="#71717A"/>
+        </svg>
+    </div>
+
+    <div class="snow-ground"></div>
+</div>
+
+<p class="hint">Нажми на снежный шар, чтобы встряхнуть его, включить музыку и поздравление!</p>
+
+<script>
+const globeSnow = document.getElementById('globeSnow');
+for (let i = 0; i < 65; i++) {
+    const f = document.createElement('div');
+    f.className = 'inside-flake';
+    const s = Math.random() * 4 + 2;
+    f.style.width = s + 'px';
+    f.style.height = s + 'px';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.animationDuration = (Math.random() * 3 + 2.5) + 's';
+    f.style.animationDelay = (Math.random() * 4) + 's';
+    globeSnow.appendChild(f);
+}
+
+const bgSnow = document.getElementById('bgSnow');
+for (let i = 0; i < 20; i++) {
+    const f = document.createElement('div');
+    f.className = 'bg-flake';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (Math.random() * 12 + 10) + 'px';
+    f.style.animationDuration = (Math.random() * 6 + 6) + 's';
+    f.style.animationDelay = Math.random() * 5 + 's';
+    bgSnow.appendChild(f);
+}
+
+let isPlaying = false;
+function playJingleBells() {
+    if (isPlaying) return;
+    isPlaying = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const freqs = [
+        329.63, 329.63, 329.63,
+        329.63, 329.63, 329.63,
+        329.63, 392.00, 261.63, 293.66, 329.63,
+        349.23, 349.23, 349.23, 349.23,
+        349.23, 329.63, 329.63, 329.63, 329.63,
+        329.63, 293.66, 293.66, 329.63, 293.66, 392.00
+    ];
+    const durs = [
+        0.25, 0.25, 0.50,
+        0.25, 0.25, 0.50,
+        0.25, 0.25, 0.35, 0.15, 0.80,
+        0.25, 0.25, 0.35, 0.15,
+        0.25, 0.25, 0.25, 0.15, 0.15,
+        0.25, 0.25, 0.25, 0.25, 0.50, 0.80
+    ];
+    let t = ctx.currentTime;
+    for (let i = 0; i < freqs.length; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqs[i], t);
+        gain.gain.setValueAtTime(0.15, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + durs[i]);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + durs[i]);
+        t += durs[i] + 0.05;
+    }
+    setTimeout(function() { isPlaying = false; }, (t - ctx.currentTime) * 1000);
+}
+
+const globe = document.getElementById("hello_image");
+globe.onclick = function() {
+    document.getElementById("demo").innerHTML = "Happy New Year ! ✨";
+    playJingleBells();
+    globe.classList.remove("shake");
+    void globe.offsetWidth;
+    globe.classList.add("shake");
+};
+</script>
+</body>
+</html>
